@@ -470,8 +470,8 @@ function commandHtml(cmd) {
     : "";
   return `
     <article class="cmd" id="${cmd.name}">
-      <h3 class="mono"><span class="accent">exifreg</span> ${cmd.name}</h3>
-      <div class="usage mono">${esc(cmd.usage)}</div>
+      <h3><span class="pre">exifreg</span> ${cmd.name}</h3>
+      <div class="usage">${esc(cmd.usage)}</div>
       <p>${esc(cmd.summary)}</p>
       ${options}
       ${notes}
@@ -481,8 +481,8 @@ function commandHtml(cmd) {
 
 const sidebar = GROUPS.map(
   (g) =>
-    `<div class="side-group"><div class="side-title mono">${g.title}</div>${g.commands
-      .map((c) => `<a href="#${c.name}" class="mono">${c.name}</a>`)
+    `<div class="side-group"><div class="side-title">${g.title}</div>${g.commands
+      .map((c) => `<a href="#${c.name}">${c.name}</a>`)
       .join("")}</div>`,
 ).join("");
 
@@ -534,99 +534,162 @@ const html = `<!DOCTYPE html>
   :root{
     --bg:#FAF4EC; --surface:#FFFFFF; --surface-2:#F6F1E7;
     --border:#E7DDCD; --border-strong:#D7CCB9;
-    --fg:#2E2E2E; --fg-2:#5A5149; --fg-muted:#8A8073;
+    --fg:#2E2E2E; --fg-2:#5A5149; --fg-muted:#776D62;
     --accent:#C4704F; --accent-strong:#A85638; --link:#A85638;
     --term-bg:#241C18; --term-fg:#EDE4D6; --term-dim:#A9998A;
     --term-green:#9FB37A; --term-prompt:#DD9273; --term-border:#3A2E27;
-    --chrome:rgba(250,244,236,.72);
-    --shadow:0 1px 2px rgba(46,34,26,.06),0 12px 40px -12px rgba(46,34,26,.18);
+    --chrome:rgba(250,244,236,.8);
+    --shadow:0 1px 2px rgba(46,34,26,.05); --shadow-float:0 8px 24px rgba(46,34,26,.10);
+    --ease:cubic-bezier(.22,1,.36,1);
   }
   :root[data-theme="dark"]{
-    --bg:#2A2320; --surface:#332B27; --surface-2:#2F2723;
+    --bg:#2A2320; --surface:#332B27; --surface-2:#3A312C;
     --border:#43392F; --border-strong:#55483B;
-    --fg:#F3EADC; --fg-2:#CFC4B4; --fg-muted:#9A8E7E;
+    --fg:#F3EADC; --fg-2:#CFC4B4; --fg-muted:#A39684;
     --accent:#D08869; --accent-strong:#E0A184; --link:#E0A184;
-    --chrome:rgba(42,35,32,.72);
-    --shadow:0 1px 2px rgba(0,0,0,.3),0 16px 44px -14px rgba(0,0,0,.55);
+    --chrome:rgba(42,35,32,.8);
+    --shadow:none; --shadow-float:0 8px 24px rgba(0,0,0,.28);
   }
-  body{background:var(--bg);color:var(--fg);font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
-  a{color:var(--link);text-decoration:none}
+  body{background:var(--bg);color:var(--fg);font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;transition:background-color .2s ease,color .2s ease}
+  a{color:var(--link);text-decoration:none;transition:color .15s var(--ease)}
   a:hover{color:var(--accent-strong)}
   ::selection{background:var(--accent);color:#fff}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  strong{font-weight:500;color:var(--fg)}
   .mono{font-family:'Space Mono',ui-monospace,monospace}
-  .accent{color:var(--accent)}
+
+  /* header (shared across pages) */
+  .site-header{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:var(--chrome);border-bottom:1px solid var(--border)}
+  .nav{max-width:1120px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:24px}
+  .brand{display:flex;align-items:center;gap:8px;color:var(--fg);white-space:nowrap;flex-shrink:0}
+  .brand:hover{color:var(--fg)}
+  .brand-name{font-family:'Space Mono',ui-monospace,monospace;font-weight:700;font-size:17px}
+  .brand-page{font-family:'Space Mono',ui-monospace,monospace;font-size:13px;color:var(--fg-muted);margin-left:4px}
+  .nav-links{display:flex;align-items:center;gap:24px;margin-left:auto}
+  .nav-links a{font-size:14px;color:var(--fg-2)}
+  .nav-links a:hover,.nav-links a[aria-current]{color:var(--fg)}
+  .nav-actions{display:flex;align-items:center;gap:8px}
+  .btn-quiet{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;min-width:36px;padding:0 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--fg);font:500 13px/1 'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:border-color .15s var(--ease)}
+  .btn-quiet:hover{border-color:var(--fg-muted);color:var(--fg)}
+  .btn-icon{width:36px;padding:0}
+  .i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  .i-sun{display:none}
+  [data-theme="dark"] .i-sun{display:block}
+  [data-theme="dark"] .i-moon{display:none}
+  .menu{display:none;position:relative}
+  .menu summary{list-style:none}
+  .menu summary::-webkit-details-marker{display:none}
+  .menu-panel{position:absolute;right:0;top:44px;min-width:208px;padding:8px;display:grid;gap:2px;border:1px solid var(--border);border-radius:12px;background:var(--surface);box-shadow:var(--shadow-float);animation:menu-in .18s var(--ease)}
+  .menu-panel a{display:flex;align-items:center;height:36px;padding:0 12px;border-radius:4px;font-size:14px;color:var(--fg-2)}
+  .menu-panel a:hover{background:var(--surface-2);color:var(--fg)}
+  @keyframes menu-in{from{opacity:0;transform:translateY(-4px)}}
+  @media (max-width:900px){ .nav-links{display:none} .menu{display:block} .nav-actions{margin-left:auto} .bmc .bmc-label{display:none} .bmc{width:36px;padding:0} }
+  @media (max-width:560px){ .nav{padding:12px 16px;gap:12px} .brand-page{display:none} }
+  @media (max-width:374px){ .bmc{display:none} }
+
+  /* page */
   .layout{max-width:1180px;margin:0 auto;padding:40px 24px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:44px;align-items:start}
   aside{position:sticky;top:80px;font-size:13px}
-  .side-group{margin-bottom:18px}
-  .side-title{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-muted);margin-bottom:6px}
-  aside a{display:block;padding:3px 0;color:var(--fg-2);font-size:13px}
-  aside a:hover{color:var(--accent)}
-  h1{font-family:'Space Mono',monospace;font-weight:700;font-size:clamp(30px,4vw,42px);letter-spacing:-.03em;margin:0 0 14px}
-  .group-title{font-weight:700;font-size:clamp(22px,2.6vw,28px);letter-spacing:-.02em;margin:52px 0 6px;padding-top:18px;border-top:1px solid var(--border)}
-  .cmd{border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:24px 26px;box-shadow:var(--shadow);margin-top:20px}
-  .cmd h3{margin:0 0 10px;font-size:19px;font-weight:700;letter-spacing:-.01em}
-  .usage{font-size:13px;color:var(--fg-2);background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin-bottom:12px;overflow-x:auto;white-space:nowrap}
-  .cmd p{font-size:14.5px;color:var(--fg-2);margin:0 0 14px}
-  .notes{font-size:13.5px;color:var(--fg-muted)}
-  table.opts{width:100%;border-collapse:collapse;font-size:13.5px;margin:0 0 14px}
-  table.opts th{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-muted);text-align:left;padding:6px 10px;border-bottom:1px solid var(--border)}
-  table.opts td{padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:top}
-  table.opts td.mono{font-size:12.5px;white-space:nowrap}
+  .side-group{margin-bottom:24px}
+  .side-title{font-size:13px;font-weight:500;color:var(--fg-muted);margin:0 0 4px}
+  aside a{display:block;margin-left:-8px;padding:6px 8px;border-radius:6px;font-family:'Space Mono',ui-monospace,monospace;font-size:13px;line-height:20px;color:var(--fg-2);transition:background-color .15s var(--ease),color .15s var(--ease)}
+  aside a:hover{background:var(--surface-2);color:var(--fg)}
+  h1{font-family:'Space Mono',ui-monospace,monospace;font-weight:400;font-size:clamp(32px,4vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0 0 16px}
+  .intro{font-size:16px;color:var(--fg-2);max-width:62ch;margin:0}
+  .group-title{font-family:'Space Mono',ui-monospace,monospace;font-weight:400;font-size:clamp(22px,2.6vw,28px);line-height:1.2;letter-spacing:-.01em;margin:64px 0 8px;padding-top:24px;border-top:1px solid var(--border)}
+  .cmd,.conv{border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:24px;box-shadow:var(--shadow);margin-top:20px}
+  .cmd h3{margin:0 0 12px;font-family:'Space Mono',ui-monospace,monospace;font-size:18px;font-weight:400}
+  .cmd h3 .pre{color:var(--fg-muted)}
+  .usage{font-family:'Space Mono',ui-monospace,monospace;font-size:13px;color:var(--fg-2);background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin-bottom:12px;overflow-x:auto;white-space:nowrap}
+  .cmd p{font-size:15px;color:var(--fg-2);margin:0 0 16px}
+  .notes{font-size:14px;color:var(--fg-muted)}
+  table.opts{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 16px}
+  table.opts th{font-size:13px;font-weight:500;color:var(--fg-muted);text-align:left;padding:8px 12px;border-bottom:1px solid var(--border)}
+  table.opts td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+  table.opts td.mono{font-size:13px;white-space:nowrap}
   table.opts td.soft{color:var(--fg-muted)}
   .tscroll{max-width:100%;overflow-x:auto}
-  .term{background:var(--term-bg);border:1px solid var(--term-border);border-radius:10px;overflow:hidden}
-  .term-body{padding:13px 16px;font-family:'Space Mono',monospace;font-size:12.5px;line-height:1.7;color:var(--term-fg);overflow-x:auto}
+  .term{background:var(--term-bg);border:1px solid var(--term-border);border-radius:8px;overflow:hidden}
+  .term-body{padding:12px 16px;font-family:'Space Mono',ui-monospace,monospace;font-size:13px;line-height:1.7;color:var(--term-fg);overflow-x:auto}
   .term-body div{white-space:pre}
   .p{color:var(--term-prompt)} .d{color:var(--term-dim)}
-  .conv{border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:24px 26px;box-shadow:var(--shadow);margin-top:20px}
-  .conv h3{margin:0 0 8px;font-size:16px}
-  .conv p, .conv li{font-size:14px;color:var(--fg-2)}
+  .conv h3{margin:0 0 8px;font-size:16px;font-weight:500}
+  .conv p, .conv li{font-size:15px;color:var(--fg-2)}
+  .conv code{font-family:'Space Mono',ui-monospace,monospace;font-size:13px}
+  .end{margin-top:48px;font-size:14px;color:var(--fg-muted)}
+  .footer{border-top:1px solid var(--border);margin-top:40px;padding:32px 0;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+  .footer-links{display:flex;gap:24px;font-size:14px;color:var(--fg-2);flex-wrap:wrap}
   @media (max-width:900px){
     .layout{grid-template-columns:minmax(0,1fr)}
-    aside{position:static;display:flex;flex-wrap:wrap;gap:4px 14px;border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--surface)}
+    aside{position:static;display:flex;flex-wrap:wrap;gap:4px 16px;border:1px solid var(--border);border-radius:12px;padding:16px;background:var(--surface)}
     .side-group{margin:0}
-    .nav-link{display:none}
+    aside a{margin-left:0;padding:4px 0}
+    aside a:hover{background:none}
+  }
+  /* Desktop: header fixed on top, sidebar and content scroll independently. */
+  @media (min-width:901px){
+    body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+    .site-header{flex-shrink:0}
+    .layout{--g:max(24px,calc((100vw - 1132px) / 2));flex:1;min-height:0;max-width:none;margin:0;padding:0;gap:0;grid-template-columns:calc(var(--g) + 232px) minmax(0,1fr);align-items:stretch}
+    aside{position:static;overflow-y:auto;overscroll-behavior:contain;padding:40px 24px 40px var(--g);border-right:1px solid var(--border)}
+    main{overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;scroll-padding-top:24px;padding:40px var(--g) 0 24px}
   }
   @media (max-width:560px){
-    .cmd,.conv{padding:20px 18px}
+    .layout{padding:32px 16px}
+    .cmd,.conv{padding:20px 16px}
     table.opts td.mono{white-space:normal;word-break:break-word}
     .usage{white-space:normal;word-break:break-word}
   }
+  @media (prefers-reduced-motion:reduce){ .menu-panel{animation:none} }
 </style>
 </head>
 <body>
 
-<header style="position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:var(--chrome);border-bottom:1px solid var(--border)">
-  <nav style="max-width:1180px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:22px">
-    <a href="/" style="display:flex;align-items:center;gap:10px;color:var(--fg);flex-shrink:0;white-space:nowrap">
+<header class="site-header">
+  <nav class="nav" aria-label="Main">
+    <a href="/" class="brand">
       <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M4 10V4H10"/><path d="M22 4H28V10"/><path d="M28 22V28H22"/><path d="M10 28H4V22"/></g><rect x="12" y="12" width="8" height="8" rx="1.5" fill="var(--accent)"/></svg>
-      <span class="mono" style="font-weight:700;font-size:17px;letter-spacing:-.02em">exifregistry</span>
-      <span class="mono nav-link" style="font-size:12px;color:var(--fg-muted);border:1px solid var(--border-strong);border-radius:999px;padding:3px 10px">/docs</span>
+      <span class="brand-name">exifregistry</span>
+      <span class="brand-page">/docs</span>
     </a>
-    <div style="flex:1"></div>
-    <a href="/" class="nav-link" style="font-size:14px;color:var(--fg-2)">Home</a>
-    <a href="/backup/" class="nav-link" style="font-size:14px;color:var(--fg-2)">Backups</a>
-    <a href="https://github.com/daviarndt/exifregistry" class="nav-link" style="font-size:14px;color:var(--fg-2)">GitHub</a>
-    <a href="https://buymeacoffee.com/daviarndtx" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--fg);border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;padding:7px 13px;white-space:nowrap">☕<span class="nav-link"> Buy me a coffee</span></a>
-    <button id="themeToggle" aria-label="Toggle color theme" style="width:36px;height:36px;border-radius:9px;border:1px solid var(--border-strong);background:var(--surface);color:var(--fg);cursor:pointer;font-size:15px">☾</button>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/install/">Install</a>
+      <a href="/backup/">Backups</a>
+      <a href="https://github.com/daviarndt/exifregistry">GitHub</a>
+    </div>
+    <div class="nav-actions">
+      <a href="https://buymeacoffee.com/daviarndtx" class="btn-quiet bmc" aria-label="Buy me a coffee"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg><span class="bmc-label">Buy me a coffee</span></a>
+      <details class="menu">
+        <summary class="btn-quiet btn-icon" aria-label="Menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></summary>
+        <div class="menu-panel">
+          <a href="/">Home</a>
+          <a href="/install/">Install</a>
+          <a href="/backup/">Backups</a>
+          <a href="https://github.com/daviarndt/exifregistry">GitHub</a>
+          <a href="https://buymeacoffee.com/daviarndtx">Buy me a coffee</a>
+        </div>
+      </details>
+      <button id="themeToggle" class="btn-quiet btn-icon" aria-label="Toggle color theme"><svg class="i i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="i i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+    </div>
   </nav>
 </header>
 
 <div class="layout">
   <aside>
     ${sidebar}
-    <div class="side-group"><div class="side-title mono">Reference</div><a href="#conventions" class="mono">conventions</a><a href="#placeholders" class="mono">placeholders</a></div>
+    <div class="side-group"><div class="side-title">Reference</div><a href="#conventions">conventions</a><a href="#placeholders">placeholders</a></div>
   </aside>
 
   <main>
     <h1>Documentation</h1>
-    <p style="font-size:16px;color:var(--fg-2);max-width:62ch">Every command, every option, and when to reach for each one. Install with <span class="mono" style="font-size:14px">npm install -g exifregistry</span>, run bare <span class="mono" style="font-size:14px">exifreg</span> for the interactive guided mode, or use the commands below directly.</p>
+    <p class="intro">Every command, every option, and when to reach for each one. Install with <span class="mono" style="font-size:14px">npm install -g exifregistry</span>, run bare <span class="mono" style="font-size:14px">exifreg</span> for the interactive guided mode, or use the commands below directly.</p>
 
     <div class="conv" id="conventions">
       <h3>Conventions that hold everywhere</h3>
       <ul style="margin:0;padding-left:20px;display:grid;gap:6px">
-        <li><strong>Previews first.</strong> Every file operation prints its full plan and only executes with <span class="mono" style="font-size:13px">--apply</span>.</li>
-        <li><strong>Backups by default.</strong> Every metadata edit keeps the untouched original (suffix <span class="mono" style="font-size:13px">_original</span>); revert with <span class="mono" style="font-size:13px">undo</span>. Opt out per command with <span class="mono" style="font-size:13px">--no-backup</span>.</li>
+        <li><strong>Previews first.</strong> Every file operation prints its full plan and only executes with <code>--apply</code>.</li>
+        <li><strong>Backups by default.</strong> Every metadata edit keeps the untouched original (suffix <code>_original</code>); revert with <code>undo</code>. Opt out per command with <code>--no-backup</code>.</li>
         <li><strong>Nothing is overwritten.</strong> Name collisions get numeric suffixes, always.</li>
         <li><strong>Pairs stay together.</strong> RAW+JPEG twins and .xmp/.aae sidecars move, rename and back up as one unit.</li>
         <li><strong>Pixels are never touched.</strong> Metadata edits rewrite metadata segments only; frame and resize write new files.</li>
@@ -643,38 +706,36 @@ const html = `<!DOCTYPE html>
 
     ${sections}
 
-    <p style="margin-top:44px;font-size:14px;color:var(--fg-muted)">Something missing or wrong? <a href="https://github.com/daviarndt/exifregistry/issues">Open an issue</a>. Docs generated from the same reference the tool ships with.</p>
+    <p class="end">Something missing or wrong? <a href="https://github.com/daviarndt/exifregistry/issues">Open an issue</a>. Docs generated from the same reference the tool ships with.</p>
+    <footer class="footer">
+      <span class="mono" style="font-weight:700;font-size:15px">exif<span style="color:var(--accent)">registry</span></span>
+      <div class="footer-links">
+        <a href="https://github.com/daviarndt/exifregistry">GitHub</a>
+        <a href="https://www.npmjs.com/package/exifregistry">npm</a>
+        <a href="https://buymeacoffee.com/daviarndtx">Buy me a coffee</a>
+        <span>MIT License</span>
+      </div>
+    </footer>
   </main>
 </div>
-
-<footer style="border-top:1px solid var(--border);margin-top:40px">
-  <div style="max-width:1180px;margin:0 auto;padding:36px 24px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between">
-    <span class="mono" style="font-weight:700;font-size:15px">exif<span class="accent">registry</span></span>
-    <div style="display:flex;gap:22px;font-size:13.5px;color:var(--fg-2);flex-wrap:wrap">
-      <a href="https://github.com/daviarndt/exifregistry">GitHub</a>
-      <a href="https://www.npmjs.com/package/exifregistry">npm</a>
-      <a href="https://buymeacoffee.com/daviarndtx">☕ Buy me a coffee</a>
-      <span>MIT License</span>
-    </div>
-  </div>
-</footer>
 
 <script>
 (function () {
   var root = document.documentElement;
   var stored = null;
-  try { stored = localStorage.getItem("theme"); } catch (e) {}
+  try { stored = localStorage.getItem("exifreg-theme"); } catch (e) {}
   var theme = stored || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  apply(theme);
+  root.setAttribute("data-theme", theme);
   document.getElementById("themeToggle").addEventListener("click", function () {
     theme = theme === "dark" ? "light" : "dark";
-    try { localStorage.setItem("theme", theme); } catch (e) {}
-    apply(theme);
+    try { localStorage.setItem("exifreg-theme", theme); } catch (e) {}
+    root.setAttribute("data-theme", theme);
   });
-  function apply(t) {
-    root.setAttribute("data-theme", t);
-    document.getElementById("themeToggle").textContent = t === "dark" ? "☀" : "☾";
-  }
+  document.addEventListener("click", function (e) {
+    document.querySelectorAll("details.menu[open]").forEach(function (d) {
+      if (!d.contains(e.target) || e.target.closest("a")) d.open = false;
+    });
+  });
 })();
 </script>
 </body>

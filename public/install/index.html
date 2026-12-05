@@ -29,75 +29,129 @@
   :root{
     --bg:#FAF4EC; --surface:#FFFFFF; --surface-2:#F6F1E7;
     --border:#E7DDCD; --border-strong:#D7CCB9;
-    --fg:#2E2E2E; --fg-2:#5A5149; --fg-muted:#8A8073;
+    --fg:#2E2E2E; --fg-2:#5A5149; --fg-muted:#776D62;
     --accent:#C4704F; --accent-strong:#A85638; --link:#A85638;
-    --term-bg:#241C18; --term-fg:#EDE4D6; --term-dim:#A9998A; --term-prompt:#DD9273;
-    --chrome:rgba(250,244,236,.72);
-    --shadow:0 1px 2px rgba(46,34,26,.06),0 12px 40px -12px rgba(46,34,26,.18);
+    --term-bg:#241C18; --term-fg:#EDE4D6; --term-dim:#A9998A; --term-prompt:#DD9273; --term-border:#3A2E27;
+    --chrome:rgba(250,244,236,.8);
+    --shadow:0 1px 2px rgba(46,34,26,.05); --shadow-float:0 8px 24px rgba(46,34,26,.10);
+    --ease:cubic-bezier(.22,1,.36,1);
   }
   :root[data-theme="dark"]{
-    --bg:#2A2320; --surface:#332B27; --surface-2:#2F2723;
+    --bg:#2A2320; --surface:#332B27; --surface-2:#3A312C;
     --border:#43392F; --border-strong:#55483B;
-    --fg:#F3EADC; --fg-2:#CFC4B4; --fg-muted:#9A8E7E;
+    --fg:#F3EADC; --fg-2:#CFC4B4; --fg-muted:#A39684;
     --accent:#D08869; --accent-strong:#E0A184; --link:#E0A184;
-    --chrome:rgba(42,35,32,.72);
-    --shadow:0 1px 2px rgba(0,0,0,.3),0 16px 44px -14px rgba(0,0,0,.55);
+    --chrome:rgba(42,35,32,.8);
+    --shadow:none; --shadow-float:0 8px 24px rgba(0,0,0,.28);
   }
-  body{background:var(--bg);color:var(--fg);font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
-  a{color:var(--link);text-decoration:none}
+  body{background:var(--bg);color:var(--fg);font-family:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;transition:background-color .2s ease,color .2s ease}
+  a{color:var(--link);text-decoration:none;transition:color .15s var(--ease)}
   a:hover{color:var(--accent-strong)}
   ::selection{background:var(--accent);color:#fff}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  b{font-weight:500;color:var(--fg)}
+  kbd{display:inline-block;min-width:24px;padding:0 6px;border:1px solid var(--border-strong);border-bottom-width:2px;border-radius:4px;background:var(--surface);font-family:'Space Mono',ui-monospace,monospace;font-size:12px;line-height:20px;color:var(--fg);text-align:center;vertical-align:1px}
   .mono{font-family:'Space Mono',ui-monospace,monospace}
+
+  /* header (shared across pages) */
+  .site-header{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:var(--chrome);border-bottom:1px solid var(--border)}
+  .nav{max-width:1120px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:24px}
+  .brand{display:flex;align-items:center;gap:8px;color:var(--fg);white-space:nowrap;flex-shrink:0}
+  .brand:hover{color:var(--fg)}
+  .brand-name{font-family:'Space Mono',ui-monospace,monospace;font-weight:700;font-size:17px}
+  .brand-page{font-family:'Space Mono',ui-monospace,monospace;font-size:13px;color:var(--fg-muted);margin-left:4px}
+  .nav-links{display:flex;align-items:center;gap:24px;margin-left:auto}
+  .nav-links a{font-size:14px;color:var(--fg-2)}
+  .nav-links a:hover,.nav-links a[aria-current]{color:var(--fg)}
+  .nav-actions{display:flex;align-items:center;gap:8px}
+  .btn-quiet{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;min-width:36px;padding:0 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--fg);font:500 13px/1 'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:border-color .15s var(--ease)}
+  .btn-quiet:hover{border-color:var(--fg-muted);color:var(--fg)}
+  .btn-icon{width:36px;padding:0}
+  .i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  .i-sun{display:none}
+  [data-theme="dark"] .i-sun{display:block}
+  [data-theme="dark"] .i-moon{display:none}
+  .menu{display:none;position:relative}
+  .menu summary{list-style:none}
+  .menu summary::-webkit-details-marker{display:none}
+  .menu-panel{position:absolute;right:0;top:44px;min-width:208px;padding:8px;display:grid;gap:2px;border:1px solid var(--border);border-radius:12px;background:var(--surface);box-shadow:var(--shadow-float);animation:menu-in .18s var(--ease)}
+  .menu-panel a{display:flex;align-items:center;height:36px;padding:0 12px;border-radius:4px;font-size:14px;color:var(--fg-2)}
+  .menu-panel a:hover{background:var(--surface-2);color:var(--fg)}
+  @keyframes menu-in{from{opacity:0;transform:translateY(-4px)}}
+  @media (max-width:900px){ .nav-links{display:none} .menu{display:block} .nav-actions{margin-left:auto} .bmc .bmc-label{display:none} .bmc{width:36px;padding:0} }
+  @media (max-width:560px){ .nav{padding:12px 16px;gap:12px} .brand-page{display:none} }
+  @media (max-width:374px){ .bmc{display:none} }
+
+  /* page */
   .wrap{max-width:780px;margin:0 auto;padding:0 24px}
-  h1{font-family:'Space Mono',monospace;font-weight:700;font-size:clamp(30px,4.4vw,44px);letter-spacing:-.03em;margin:0 0 12px}
-  h2{font-family:'Space Mono',monospace;font-weight:700;font-size:clamp(20px,2.6vw,26px);letter-spacing:-.02em;margin:0 0 4px}
-  .lead{font-size:17px;color:var(--fg-2);margin:0 0 8px}
-  .tabs{display:flex;gap:8px;margin:26px 0 8px;flex-wrap:wrap}
-  .tab{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;padding:10px 18px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--fg-2);cursor:pointer;transition:all .15s}
-  .tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-  .detected{font-size:13.5px;color:var(--fg-muted);margin-bottom:18px}
+  h1{font-family:'Space Mono',ui-monospace,monospace;font-weight:400;font-size:clamp(32px,4.4vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 16px}
+  h2{font-family:'Space Mono',ui-monospace,monospace;font-weight:400;font-size:clamp(20px,2.6vw,24px);line-height:1.25;margin:0 0 8px}
+  .lead{font-size:18px;color:var(--fg-2);margin:0 0 8px}
+  .tabs{display:inline-flex;gap:4px;margin:32px 0 8px;padding:4px;border:1px solid var(--border);border-radius:12px;background:var(--surface);flex-wrap:wrap}
+  .tab{font:500 14px/1 'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;height:36px;padding:0 16px;border-radius:8px;border:none;background:none;color:var(--fg-2);cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease)}
+  .tab:hover{color:var(--fg)}
+  .tab[aria-selected="true"]{background:var(--fg);color:var(--bg)}
+  .detected{font-size:14px;color:var(--fg-muted);margin:0 0 16px}
   .panel{display:none}
   .panel.active{display:block}
-  .step{display:flex;gap:16px;padding:22px 0;border-top:1px solid var(--border)}
+  .step{display:flex;gap:16px;padding:24px 0;border-top:1px solid var(--border)}
   .step:first-of-type{border-top:none}
-  .num{flex-shrink:0;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-family:'Space Mono',monospace;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+  .num{flex-shrink:0;width:28px;height:28px;border-radius:50%;border:1px solid var(--border-strong);color:var(--fg);font-family:'Space Mono',ui-monospace,monospace;font-size:13px;display:flex;align-items:center;justify-content:center}
   .step-body{min-width:0;flex:1}
-  .step-body p{margin:0 0 12px;color:var(--fg-2);font-size:15.5px}
-  .step-body p:first-child{color:var(--fg);font-weight:600;font-size:16px;margin-bottom:6px}
-  .cmd{display:flex;align-items:center;gap:10px;background:var(--term-bg);border-radius:10px;padding:12px 12px 12px 16px;font-family:'Space Mono',monospace;font-size:13.5px;color:var(--term-fg);overflow-x:auto;box-shadow:var(--shadow)}
+  .step-body p{margin:0 0 12px;color:var(--fg-2);font-size:16px}
+  .step-body p:first-child{color:var(--fg);font-weight:500;margin-bottom:4px;line-height:28px}
+  .cmd{display:flex;align-items:center;gap:12px;background:var(--term-bg);border:1px solid var(--term-border);border-radius:10px;padding:6px 6px 6px 16px;font-family:'Space Mono',ui-monospace,monospace;font-size:13px;color:var(--term-fg);overflow-x:auto}
   .cmd .code{white-space:nowrap;flex:1}
   .cmd .prompt{color:var(--term-prompt)}
-  .copy{flex-shrink:0;border:none;background:rgba(255,255,255,.08);color:var(--term-dim);cursor:pointer;font-family:'Space Mono',monospace;font-size:12px;padding:7px 12px;border-radius:7px;transition:background .2s}
-  .copy:hover{background:rgba(255,255,255,.16)}
-  .note{font-size:13.5px;color:var(--fg-muted);margin-top:10px}
-  .callout{border:1px solid var(--border);background:var(--surface);border-radius:14px;padding:22px 24px;box-shadow:var(--shadow);margin-top:34px}
-  .callout h2{margin-bottom:10px}
-  .btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:11px;background:var(--fg);color:var(--bg);font-weight:600;font-size:14.5px;margin-top:4px}
-  .btn:hover{color:var(--bg);opacity:.9}
-  @media (max-width:560px){ .nav-link{display:none} header nav{gap:10px !important;padding-left:16px !important;padding-right:16px !important} }
+  .copy{flex-shrink:0;height:32px;border:none;background:rgba(255,255,255,.08);color:var(--term-dim);cursor:pointer;font-family:'Space Mono',ui-monospace,monospace;font-size:12px;padding:0 12px;border-radius:6px;transition:background-color .15s var(--ease)}
+  .copy:hover{background:rgba(255,255,255,.14)}
+  .note{font-size:14px;color:var(--fg-muted);margin-top:12px}
+  .callout{border:1px solid var(--border);background:var(--surface);border-radius:16px;padding:24px;box-shadow:var(--shadow);margin-top:40px}
+  .btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:10px;background:var(--fg);color:var(--bg);font-weight:500;font-size:15px;margin-top:4px;transition:opacity .15s var(--ease)}
+  .btn:hover{color:var(--bg);opacity:.88}
+  .footer{border-top:1px solid var(--border);margin-top:64px}
+  .footer-row{max-width:1120px;margin:0 auto;padding:32px 24px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+  .footer-links{display:flex;gap:24px;font-size:14px;color:var(--fg-2);flex-wrap:wrap}
+  @media (max-width:560px){ .wrap{padding:0 16px} .lead{font-size:16px} }
+  @media (prefers-reduced-motion:reduce){ .menu-panel{animation:none} }
 </style>
 </head>
 <body>
 
-<header style="position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:var(--chrome);border-bottom:1px solid var(--border)">
-  <nav style="max-width:1120px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:22px">
-    <a href="/" style="display:flex;align-items:center;gap:10px;color:var(--fg);flex-shrink:0;white-space:nowrap">
+<header class="site-header">
+  <nav class="nav" aria-label="Main">
+    <a href="/" class="brand">
       <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M4 10V4H10"/><path d="M22 4H28V10"/><path d="M28 22V28H22"/><path d="M10 28H4V22"/></g><rect x="12" y="12" width="8" height="8" rx="1.5" fill="var(--accent)"/></svg>
-      <span class="mono" style="font-weight:700;font-size:17px;letter-spacing:-.02em">exifregistry</span>
-      <span class="mono nav-link" style="font-size:12px;color:var(--fg-muted);border:1px solid var(--border-strong);border-radius:999px;padding:3px 10px">/install</span>
+      <span class="brand-name">exifregistry</span>
+      <span class="brand-page">/install</span>
     </a>
-    <div style="flex:1"></div>
-    <a href="/" class="nav-link" style="font-size:14px;color:var(--fg-2)">Home</a>
-    <a href="/docs/" class="nav-link" style="font-size:14px;color:var(--fg-2)">Docs</a>
-    <a href="https://buymeacoffee.com/daviarndtx" style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--fg);border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;padding:7px 13px;white-space:nowrap">☕<span class="nav-link"> Buy me a coffee</span></a>
-    <button id="themeToggle" aria-label="Toggle color theme" style="width:36px;height:36px;border-radius:9px;border:1px solid var(--border-strong);background:var(--surface);color:var(--fg);cursor:pointer;font-size:15px">☾</button>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/docs/">Docs</a>
+      <a href="/backup/">Backups</a>
+      <a href="https://github.com/daviarndt/exifregistry">GitHub</a>
+    </div>
+    <div class="nav-actions">
+      <a href="https://buymeacoffee.com/daviarndtx" class="btn-quiet bmc" aria-label="Buy me a coffee"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg><span class="bmc-label">Buy me a coffee</span></a>
+      <details class="menu">
+        <summary class="btn-quiet btn-icon" aria-label="Menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></summary>
+        <div class="menu-panel">
+          <a href="/">Home</a>
+          <a href="/docs/">Docs</a>
+          <a href="/backup/">Backups</a>
+          <a href="https://github.com/daviarndt/exifregistry">GitHub</a>
+          <a href="https://buymeacoffee.com/daviarndtx">Buy me a coffee</a>
+        </div>
+      </details>
+      <button id="themeToggle" class="btn-quiet btn-icon" aria-label="Toggle color theme"><svg class="i i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="i i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+    </div>
   </nav>
 </header>
 
-<main class="wrap" style="padding-top:56px;padding-bottom:40px">
-  <h1>Let's get you set up.</h1>
+<main class="wrap" style="padding-top:64px;padding-bottom:40px">
+  <h1>Install exifregistry on your computer</h1>
   <p class="lead">exifregistry runs in your computer's Terminal, a simple app where you type one line at a time. Don't worry if you have never used it: this page walks you through every step, and you only ever copy and paste.</p>
-  <p class="detected mono" id="detected">Detecting your computer...</p>
+  <p class="detected" id="detected">Detecting your computer...</p>
 
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" data-os="mac" aria-selected="false">macOS</button>
@@ -110,15 +164,15 @@
     <div class="step">
       <div class="num">1</div>
       <div class="step-body">
-        <p>Open the Terminal.</p>
-        <p>Press <b>Cmd + Space</b> to open Spotlight, type <b>Terminal</b>, and press Enter. A window with a blinking cursor appears. That is where the commands go.</p>
+        <p>Open the Terminal</p>
+        <p>Press <kbd>Cmd</kbd> + <kbd>Space</kbd> to open Spotlight, type <b>Terminal</b>, and press <kbd>Enter</kbd>. A window with a blinking cursor appears. That is where the commands go.</p>
       </div>
     </div>
     <div class="step">
       <div class="num">2</div>
       <div class="step-body">
-        <p>Install Homebrew (once).</p>
-        <p>Homebrew is a free tool that installs apps like this one. Copy the line below, paste it into the Terminal, press Enter, and follow the prompts (it may ask for your Mac password).</p>
+        <p>Install Homebrew (once)</p>
+        <p>Homebrew is a free tool that installs apps like this one. Copy the line below, paste it into the Terminal, press <kbd>Enter</kbd>, and follow the prompts (it may ask for your Mac password).</p>
         <div class="cmd"><span class="code"><span class="prompt">$</span> /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</span><button class="copy">copy</button></div>
         <p class="note">Already have Homebrew? Skip straight to step 3.</p>
       </div>
@@ -126,15 +180,15 @@
     <div class="step">
       <div class="num">3</div>
       <div class="step-body">
-        <p>Install exifregistry.</p>
-        <p>Paste this line and press Enter. It takes a minute.</p>
+        <p>Install exifregistry</p>
+        <p>Paste this line and press <kbd>Enter</kbd>. It takes a minute.</p>
         <div class="cmd"><span class="code"><span class="prompt">$</span> brew install daviarndt/tap/exifregistry</span><button class="copy">copy</button></div>
       </div>
     </div>
     <div class="step">
       <div class="num">4</div>
       <div class="step-body">
-        <p>Check that it worked.</p>
+        <p>Check that it worked</p>
         <div class="cmd"><span class="code"><span class="prompt">$</span> exifreg doctor</span><button class="copy">copy</button></div>
         <p class="note">You should see a green check and "Everything looks good."</p>
       </div>
@@ -146,7 +200,7 @@
     <div class="step">
       <div class="num">1</div>
       <div class="step-body">
-        <p>Install Node.js.</p>
+        <p>Install Node.js</p>
         <p>Node.js is the free engine exifregistry runs on. Click the button, download the <b>LTS</b> version, and run the installer (keep clicking Next, then Finish).</p>
         <a class="btn" href="https://nodejs.org/en/download" target="_blank" rel="noopener">Download Node.js (LTS)</a>
       </div>
@@ -154,23 +208,23 @@
     <div class="step">
       <div class="num">2</div>
       <div class="step-body">
-        <p>Open PowerShell.</p>
-        <p>Click the Start menu, type <b>PowerShell</b>, and press Enter. A blue window with a cursor appears. That is where the command goes.</p>
+        <p>Open PowerShell</p>
+        <p>Click the Start menu, type <b>PowerShell</b>, and press <kbd>Enter</kbd>. A blue window with a cursor appears. That is where the command goes.</p>
       </div>
     </div>
     <div class="step">
       <div class="num">3</div>
       <div class="step-body">
-        <p>Install exifregistry.</p>
-        <p>Copy the line below, paste it (right-click pastes in PowerShell), and press Enter.</p>
-        <div class="cmd"><span class="code"><span class="prompt">></span> npm install -g exifregistry</span><button class="copy">copy</button></div>
+        <p>Install exifregistry</p>
+        <p>Copy the line below, paste it (right-click pastes in PowerShell), and press <kbd>Enter</kbd>.</p>
+        <div class="cmd"><span class="code"><span class="prompt">&gt;</span> npm install -g exifregistry</span><button class="copy">copy</button></div>
       </div>
     </div>
     <div class="step">
       <div class="num">4</div>
       <div class="step-body">
-        <p>Check that it worked.</p>
-        <div class="cmd"><span class="code"><span class="prompt">></span> exifreg doctor</span><button class="copy">copy</button></div>
+        <p>Check that it worked</p>
+        <div class="cmd"><span class="code"><span class="prompt">&gt;</span> exifreg doctor</span><button class="copy">copy</button></div>
         <p class="note">You should see a green check and "Everything looks good." One note for Windows: framing HEIC files from an iPhone is not supported yet; every other format and command works.</p>
       </div>
     </div>
@@ -181,7 +235,7 @@
     <div class="step">
       <div class="num">1</div>
       <div class="step-body">
-        <p>Install Node.js.</p>
+        <p>Install Node.js</p>
         <p>Use your distribution's package manager, or <a href="https://nodejs.org/en/download" target="_blank" rel="noopener">download it from nodejs.org</a>. On Debian/Ubuntu:</p>
         <div class="cmd"><span class="code"><span class="prompt">$</span> sudo apt install -y nodejs npm</span><button class="copy">copy</button></div>
       </div>
@@ -189,7 +243,7 @@
     <div class="step">
       <div class="num">2</div>
       <div class="step-body">
-        <p>Install exifregistry.</p>
+        <p>Install exifregistry</p>
         <div class="cmd"><span class="code"><span class="prompt">$</span> npm install -g exifregistry</span><button class="copy">copy</button></div>
         <p class="note">Prefer Homebrew on Linux? <span class="mono">brew install daviarndt/tap/exifregistry</span> works too.</p>
       </div>
@@ -197,47 +251,47 @@
     <div class="step">
       <div class="num">3</div>
       <div class="step-body">
-        <p>Check that it worked.</p>
+        <p>Check that it worked</p>
         <div class="cmd"><span class="code"><span class="prompt">$</span> exifreg doctor</span><button class="copy">copy</button></div>
       </div>
     </div>
   </section>
 
   <div class="callout">
-    <h2>You're in. Now what?</h2>
-    <p class="lead" style="margin-bottom:14px">The easiest way to start: just type <span class="mono" style="font-size:14px">exifreg</span> and press Enter. A friendly menu opens and walks you through everything, no commands to memorize.</p>
+    <h2>First steps</h2>
+    <p style="font-size:16px;color:var(--fg-2);margin:0 0 16px">The easiest way to start: just type <span class="mono" style="font-size:14px">exifreg</span> and press <kbd>Enter</kbd>. A menu opens and walks you through everything, no commands to memorize.</p>
     <div class="cmd" style="max-width:280px"><span class="code"><span class="prompt">$</span> exifreg</span><button class="copy">copy</button></div>
-    <p style="margin-top:16px;font-size:15px;color:var(--fg-2)">When you are ready for the full command list, the <a href="/docs/">documentation</a> has every option with examples. And whenever you want to check for a newer version, run <span class="mono" style="font-size:14px">exifreg update</span>.</p>
+    <p style="margin:16px 0 0;font-size:15px;color:var(--fg-2)">When you are ready for the full command list, the <a href="/docs/">documentation</a> has every option with examples. And whenever you want to check for a newer version, run <span class="mono" style="font-size:14px">exifreg update</span>.</p>
   </div>
 </main>
 
-<footer style="border-top:1px solid var(--border);margin-top:40px">
-  <div style="max-width:1120px;margin:0 auto;padding:32px 24px;display:flex;flex-wrap:wrap;gap:22px;align-items:center;justify-content:space-between">
-    <span class="mono" style="font-weight:700;font-size:15px">exif<span style="color:var(--accent)">registry</span></span>
-    <div style="display:flex;gap:22px;font-size:13.5px;color:var(--fg-2);flex-wrap:wrap">
+<footer class="footer">
+  <div class="footer-row">
+    <span class="brand-name" style="font-size:15px">exif<span style="color:var(--accent)">registry</span></span>
+    <div class="footer-links">
       <a href="/docs/">Docs</a>
       <a href="https://github.com/daviarndt/exifregistry">GitHub</a>
-      <a href="https://buymeacoffee.com/daviarndtx">☕ Buy me a coffee</a>
+      <a href="https://buymeacoffee.com/daviarndtx">Buy me a coffee</a>
       <span>MIT License</span>
     </div>
   </div>
 </footer>
-
 <script>
 (function () {
   var root = document.documentElement;
-  var stored = null; try { stored = localStorage.getItem("theme"); } catch (e) {}
+  var stored = null; try { stored = localStorage.getItem("exifreg-theme"); } catch (e) {}
   var theme = stored || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  applyTheme(theme);
+  root.setAttribute("data-theme", theme);
   document.getElementById("themeToggle").addEventListener("click", function () {
     theme = theme === "dark" ? "light" : "dark";
-    try { localStorage.setItem("theme", theme); } catch (e) {}
-    applyTheme(theme);
+    try { localStorage.setItem("exifreg-theme", theme); } catch (e) {}
+    root.setAttribute("data-theme", theme);
   });
-  function applyTheme(t) {
-    root.setAttribute("data-theme", t);
-    document.getElementById("themeToggle").textContent = t === "dark" ? "☀" : "☾";
-  }
+  document.addEventListener("click", function (e) {
+    document.querySelectorAll("details.menu[open]").forEach(function (d) {
+      if (!d.contains(e.target) || e.target.closest("a")) d.open = false;
+    });
+  });
 
   // OS detection
   function detectOS() {
